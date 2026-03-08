@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinical AI Dashboard - Pneumonia Detection</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #1e293b;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0369a1 0%, #0c4a6e 100%);
+  color: white;
+  padding: 20px 30px;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  font-size: 2rem;
+}
+
+.home-link {
+  color: white;
+  text-decoration: none;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.home-link:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Main Layout */
+.main-container {
+  display: flex;
+  gap: 0;
+}
+
+.sidebar {
+  width: 260px;
+  background: white;
+  border-right: 2px solid #e0e7ff;
+  min-height: calc(100vh - 70px);
+  padding: 30px 20px;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+  overflow-y: auto;
+}
+
+.sidebar-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-menu {
+  list-style: none;
+}
+
+.nav-item {
+  margin-bottom: 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  color: #475569;
+  text-decoration: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-left-color: #0369a1;
+}
+
+.nav-link.active {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-left-color: #0369a1;
+  font-weight: 600;
+}
+
+/* Content Area */
+.content {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+.page {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Section Title */
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0c4a6e;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Glass Card */
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border: 1px solid rgba(3,105,161,0.1);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+/* Diagnosis Page */
+.diagnosis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #0369a1;
+  font-size: 0.95rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #e0e7ff;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: white;
+  color: #1e293b;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #0369a1;
+  box-shadow: 0 0 0 3px rgba(3,105,161,0.1);
+}
+
+select option {
+  background: white;
+  color: #1e293b;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.preview-container {
+  position: relative;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.preview-container:hover {
+  background: #f1f5f9;
+  border-color: #0369a1;
+}
+
+#preview {
+  max-height: 300px;
+  max-width: 100%;
+  border-radius: 10px;
+  display: none;
+}
+
+#preview.visible {
+  display: block;
+  margin-bottom: 15px;
+}
+
+.file-input-wrapper {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#file {
+  display: none;
+}
+
+.file-input-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: linear-gradient(135deg, #0369a1, #0c4a6e);
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  margin-bottom: 15px;
+}
+
+.file-input-label:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(3,105,161,0.3);
+}
+
+.file-name {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-bottom: 15px;
+}
+
+/* Buttons */
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0369a1, #0c4a6e);
+  color: white;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(3,105,161,0.3);
+}
+
+.btn-secondary {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 2px solid #0369a1;
+}
+
+.btn-secondary:hover {
+  background: #0369a1;
+  color: white;
+}
+
+/* Results */
+.result-section {
+  margin-top: 30px;
+}
+
+.result-card {
+  background: linear-gradient(135deg, rgba(3,105,161,0.05), rgba(6,182,212,0.05));
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+.result-card.success {
+  border-color: #10b981;
+  background: linear-gradient(135deg, rgba(16,185,129,0.05), rgba(16,185,129,0.02));
+}
+
+.result-card.warning {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, rgba(245,158,11,0.05), rgba(245,158,11,0.02));
+}
+
+.result-card.error {
+  border-color: #ef4444;
+  background: linear-gradient(135deg, rgba(239,68,68,0.05), rgba(239,68,68,0.02));
+}
+
+.result-label {
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+
+.result-value.normal {
+  color: #10b981;
+}
+
+.result-value.pneumonia {
+  color: #ef4444;
+}
+
+.confidence-bar {
+  width: 100%;
+  height: 25px;
+  background: #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0369a1, #06b6d4);
+  transition: width 0.5s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.heatmap-container {
+  margin: 20px 0;
+  text-align: center;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.heatmap-img {
+  max-width: 100%;
+  max-height: 450px;
+  border-radius: 10px;
+  border: 2px solid #0369a1;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.heatmap-title {
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.interpretation {
+  background: linear-gradient(135deg, rgba(168,85,247,0.05), rgba(139,92,246,0.05));
+  border-left: 4px solid #8b5cf6;
+  padding: 18px;
+  border-radius: 10px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #4c1d95;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 60px;
+  text-align: center;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #0369a1;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Table */
+.table-container {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th {
+  background: linear-gradient(135deg, #0369a1, #0c4a6e);
+  color: white;
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+td {
+  padding: 14px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+/* Tags */
+.tag {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tag-normal {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.tag-pneumonia {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.tag-bacterial {
+  background: #d1f8db;
+  color: #064e3b;
+}
+
+.tag-viral {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #0369a1, #0c4a6e);
+  color: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(3,105,161,0.15);
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+/* Charts */
+.chart-container {
+  position: relative;
+  height: 350px;
+  margin: 20px 0;
+}
+
+/* Responsive */
+@media(max-width: 1024px) {
+  .diagnosis-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    width: 200px;
+    padding: 20px 15px;
+  }
+}
+
+@media(max-width: 768px) {
+  .header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+  
+  .main-container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    border-right: none;
+    border-bottom: 2px solid #e0e7ff;
+  }
+  
+  .nav-menu {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  
+  .nav-item {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  
+  .nav-link {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+  
+  .result-value {
+    font-size: 1.1rem;
+  }
+}
+
+@media(max-width: 480px) {
+  .content {
+    padding: 15px;
+  }
+  
+  .card {
+    padding: 15px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .section-title {
+    font-size: 1.3rem;
+  }
+  
+  .nav-link {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+  
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+  }
+}
+
+/* No Records Message */
+.no-records {
+  text-align: center;
+  padding: 60px;
+  color: #9ca3af;
+}
+
+.no-records-icon {
+  font-size: 4rem;
+  color: #cbd5e1;
+  margin-bottom: 15px;
+}
+
+/* Success/Error Messages */
+.success-message {
+  background: #d1fae5;
+  color: #065f46;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #7f1d1d;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-title">
+    <i class="fas fa-hospital header-icon"></i>
+    Clinical AI Dashboard
+  </div>
+  <a href="/" class="home-link">
+    <i class="fas fa-home"></i> Home
+  </a>
+</div>
+
+<!-- Main Container -->
+<div class="main-container">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-title">
+      <i class="fas fa-stethoscope"></i> Menu
+    </div>
+    
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a class="nav-link active" onclick="showPage('diagnosis')">
+          <i class="fas fa-microscope"></i> AI Diagnosis
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="showPage('records')">
+          <i class="fas fa-file-medical"></i> Patient Records
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="showPage('analytics')">
+          <i class="fas fa-chart-bar"></i> Analytics
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Diagnosis Page -->
+    <div id="diagnosis" class="page active">
+      
+      <div class="section-title">
+        <i class="fas fa-microscope"></i> AI Pneumonia Diagnosis
+      </div>
+
+      <div class="diagnosis-grid">
+        
+        <!-- Patient Info Card -->
+        <div class="card">
+          <h3 style="margin-bottom: 20px; color: #0369a1; font-weight: 700;">
+            <i class="fas fa-clipboard-list"></i> Patient Information
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Patient Name</label>
+            <input id="name" type="text" placeholder="Enter patient name" maxlength="100">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input id="age" type="number" placeholder="Patient age" min="0" max="150">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="gender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Patient ID (Optional)</label>
+            <input id="patient_id" type="text" placeholder="Patient ID or Medical Record#" maxlength="50">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Symptoms (Optional)</label>
+            <textarea id="symptoms" placeholder="Describe patient symptoms (e.g., cough, fever, shortness of breath)"></textarea>
+          </div>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card">
+          <h3 style="margin-bottom: 20px; color: #0369a1; font-weight: 700;">
+            <i class="fas fa-image"></i> Chest X-Ray Upload
+          </h3>
+
+          <div class="preview-container">
+            <div class="file-input-wrapper">
+              <label for="file" class="file-input-label">
+                <i class="fas fa-cloud-upload-alt"></i> Choose X-Ray Image
+              </label>
+              <input id="file" type="file" accept="image/*">
+            </div>
+            <div id="fileName" class="file-name"></div>
+            <img id="preview" alt="Preview">
+          </div>
+
+          <div style="margin-top: 20px;">
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 15px; text-align: center;">
+              <i class="fas fa-info-circle"></i> Recommended: High-resolution chest X-ray images
+            </p>
+            <button onclick="analyze()" class="btn btn-primary">
+              <i class="fas fa-bolt"></i> Analyze with AI
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Loading -->
+      <div id="loading" style="display: none;">
+        <div class="card">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing chest X-ray with AI...</div>
+            <div style="font-size: 0.85rem; color: #94a3b8;">Please wait, this may take a few seconds</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="resultContainer" style="display: none;" class="result-section">
+        <div class="card">
+          <h3 style="margin-bottom: 20px; color: #0369a1; font-weight: 700;">
+            <i class="fas fa-check-circle"></i> Analysis Results
+          </h3>
+          <div id="result"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Patient Records Page -->
+    <div id="records" class="page">
+      
+      <div class="section-title">
+        <i class="fas fa-file-medical"></i> Patient Records
+      </div>
+
+      <div class="card" style="margin-bottom: 20px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <label style="font-weight:600;">Filter:</label>
+          <select id="filterPrediction" style="padding:6px 8px; border:1px solid #e0e7ff; border-radius:6px;">
+            <option value="">All</option>
+            <option value="NORMAL">Normal</option>
+            <option value="PNEUMONIA">Pneumonia</option>
+          </select>
+          <label>From <input id="filterStart" type="date" style="padding:6px 8px; border:1px solid #e0e7ff; border-radius:6px;"></label>
+          <label>To <input id="filterEnd" type="date" style="padding:6px 8px; border:1px solid #e0e7ff; border-radius:6px;"></label>
+          <button onclick="loadPatientRecords()" class="btn btn-secondary">
+            <i class="fas fa-sync-alt"></i> Apply
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="records-content">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading patient records...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Analytics Page -->
+    <div id="analytics" class="page">
+      
+      <div class="section-title">
+        <i class="fas fa-chart-bar"></i> Analytics Dashboard
+      </div>
+
+      <div class="card" style="margin-bottom: 20px;">
+        <button onclick="loadAnalytics()" class="btn btn-secondary">
+          <i class="fas fa-sync-alt"></i> Refresh Analytics
+        </button>
+      </div>
+
+      <div id="analytics-content">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <div class="loading-text">Loading analytics...</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+// ===== PAGE NAVIGATION =====
+function showPage(pageId){
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"))
+  document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"))
+  document.getElementById(pageId).classList.add("active")
+  event.target.closest(".nav-link").classList.add("active")
+  if(pageId === "records") loadPatientRecords()
+  if(pageId === "analytics") loadAnalytics()
+}
+
+// ===== FILE UPLOAD & VALIDATION =====
+const fileInput = document.getElementById("file")
+const preview = document.getElementById("preview")
+const fileName = document.getElementById("fileName")
+
+fileInput.onchange = () => {
+  if(fileInput.files.length > 0){
+    const file = fileInput.files[0]
+    if(!file.type.startsWith('image/')){
+      alert("Please upload an image file")
+      fileInput.value = ""
+      return
+    }
+    if(file.size > 10 * 1024 * 1024){
+      alert("File size should be less than 10MB")
+      fileInput.value = ""
+      return
+    }
+    preview.src = URL.createObjectURL(file)
+    preview.classList.add("visible")
+    fileName.textContent = "Selected: " + file.name
+  }
+}
+
+function validateFormInputs(){
+  const name = document.getElementById("name").value.trim()
+  const age = document.getElementById("age").value
+  const gender = document.getElementById("gender").value
+  const file = fileInput.files[0]
+  let errors = []
+
+  if(!file) errors.push("Please upload an X-ray image")
+  if(name === "") errors.push("Patient name is required")
+  if(name.length > 0 && name.length < 2) errors.push("Patient name must be at least 2 characters")
+  if(age === "") errors.push("Age is required")
+  if(age < 0 || age > 150) errors.push("Please enter a valid age")
+  if(gender === "") errors.push("Gender selection is required")
+
+  return errors
+}
+
+// ===== AI ANALYSIS =====
+async function analyze(){
+  const errors = validateFormInputs()
+  if(errors.length > 0){
+    alert("Please fix the following errors:\n\n" + errors.join("\n"))
+    return
+  }
+
+  const file = fileInput.files[0]
+  const formData = new FormData()
+  formData.append("file", file)
+  formData.append("name", document.getElementById("name").value)
+  formData.append("age", document.getElementById("age").value)
+  formData.append("gender", document.getElementById("gender").value)
+  formData.append("patient_id", document.getElementById("patient_id").value)
+  formData.append("symptoms", document.getElementById("symptoms").value)
+
+  document.getElementById("loading").style.display = "block"
+  document.getElementById("resultContainer").style.display = "none"
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/predict", {
+      method: "POST",
+      body: formData
+    })
+
+    if(!response.ok) throw new Error(`Server error: ${response.status}`)
+    const data = await response.json()
+    document.getElementById("loading").style.display = "none"
+
+    if(data.error){
+      displayError(`Analysis Error: ${data.error}`)
+      return
+    }
+
+    displayResults(data)
+
+  }catch(error){
+    document.getElementById("loading").style.display = "none"
+    displayError(`Failed to analyze image. Backend server may not be running.`)
+  }
+}
+
+function displayResults(data){
+  const prediction = data.prediction || "Unknown"
+  const confidence = data.confidence || 0
+  const type = data.type || "N/A"
+  const reliability = data.reliability || "Unknown"
+  const severity = data.severity || "N/A"
+  const interpretation = data.clinical_interpretation || ""
+  const heatmap = data.heatmap || null
+
+  let html = `
+    <div class="result-card success">
+      <div class="result-label"><i class="fas fa-check-circle"></i> Primary Prediction</div>
+      <div class="result-value ${prediction === 'NORMAL' ? 'normal' : 'pneumonia'}">${prediction}</div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-label"><i class="fas fa-percentage"></i> Confidence Score</div>
+      <div class="result-value">${confidence.toFixed(2)}%</div>
+      <div class="confidence-bar"><div class="confidence-fill" style="width: ${Math.round(confidence)}%">${Math.round(confidence)}%</div></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-label"><i class="fas fa-shield-alt"></i> Reliability Level</div>
+      <div class="result-value">${reliability}</div>
+    </div>
+  `
+
+  if(prediction === "PNEUMONIA"){
+    html += `
+      <div class="result-card warning">
+        <div class="result-label"><i class="fas fa-bacteria"></i> Pneumonia Type</div>
+        <div class="result-value">${type}</div>
+      </div>
+
+      <div class="result-card warning">
+        <div class="result-label"><i class="fas fa-exclamation-triangle"></i> Severity Level</div>
+        <div class="result-value"><span style="color: ${severity === 'Severe' ? '#ef4444' : severity === 'Moderate' ? '#f59e0b' : '#10b981'}">${severity}</span></div>
+      </div>
+    `
+
+    if(heatmap){
+      html += `
+        <div class="heatmap-container">
+          <div class="heatmap-title"><i class="fas fa-heat"></i> Affected Area Visualization</div>
+          <img src="data:image/jpeg;base64,${heatmap}" class="heatmap-img" alt="Heatmap">
+          <p style="color: #64748b; font-size: 0.9rem; margin-top: 10px;">Red areas show regions of concern detected by AI</p>
+        </div>
+      `
+    }
+  }
+
+  html += `
+    <div class="interpretation">
+      <i class="fas fa-clipboard-list"></i> <strong>Clinical Interpretation:</strong><br>
+      ${interpretation}
+    </div>
+  `
+
+
+  document.getElementById("result").innerHTML = html
+  document.getElementById("resultContainer").style.display = "block"
+}
+
+function displayError(message){
+  let html = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> ${message}</div>`
+  document.getElementById("result").innerHTML = html
+  document.getElementById("resultContainer").style.display = "block"
+}
+
+// ===== PATIENT RECORDS =====
+async function loadPatientRecords(){
+  const recordsContent = document.getElementById("records-content")
+  recordsContent.innerHTML = `<div class="loading-spinner"><div class="spinner"></div><div class="loading-text">Loading patient records...</div></div>`
+
+  try {
+    // build query string from filters
+  const params = new URLSearchParams()
+  const pred = document.getElementById("filterPrediction").value
+  const start = document.getElementById("filterStart").value
+  const end = document.getElementById("filterEnd").value
+  if(pred) params.append("prediction", pred)
+  if(start) params.append("start_date", start)
+  if(end) params.append("end_date", end)
+  const url = "http://127.0.0.1:8000/patients" + (params.toString() ? `?${params.toString()}` : "")
+  const response = await fetch(url)
+    const data = await response.json()
+
+    if(!data.success || !data.patients || data.patients.length === 0){
+      recordsContent.innerHTML = `<div class="no-records"><div class="no-records-icon"><i class="fas fa-folder-open"></i></div><p>No patient records found.</p></div>`
+      return
+    }
+
+    let tableHTML = `<div class="table-container"><table><thead><tr><th><i class="fas fa-hashtag"></i> ID</th><th><i class="fas fa-user"></i> Name</th><th><i class="fas fa-birthday-cake"></i> Age</th><th><i class="fas fa-venus-mars"></i> Gender</th><th><i class="fas fa-notes-medical"></i> Symptoms</th><th><i class="fas fa-stethoscope"></i> Prediction</th><th><i class="fas fa-virus"></i> Type</th><th><i class="fas fa-percentage"></i> Confidence</th><th><i class="fas fa-chart-line"></i> Severity</th><th><i class="fas fa-calendar"></i> Date</th><th><i class="fas fa-cog"></i> Action</th></tr></thead><tbody>`
+
+    data.patients.forEach(patient => {
+      const predTag = patient.prediction === "NORMAL" ? `<span class="tag tag-normal">${patient.prediction}</span>` : `<span class="tag tag-pneumonia">${patient.prediction}</span>`
+      const typeTag = patient.pneumonia_type ? (patient.pneumonia_type === "BACTERIAL" ? `<span class="tag tag-bacterial">${patient.pneumonia_type}</span>` : `<span class="tag tag-viral">${patient.pneumonia_type}</span>`) : "—"
+      const date = patient.date ? new Date(patient.date).toLocaleDateString() : "—"
+      const symptoms = patient.symptoms ? (patient.symptoms.length > 30 ? patient.symptoms.substring(0, 30) + "..." : patient.symptoms) : "—"
+
+      tableHTML += `<tr><td>${patient.id}</td><td>${patient.name || "—"}</td><td>${patient.age || "—"}</td><td>${patient.gender || "—"}</td><td title="${patient.symptoms || ""}">${symptoms}</td><td>${predTag}</td><td>${typeTag}</td><td>${patient.confidence ? patient.confidence.toFixed(2) + "%" : "—"}</td><td>${patient.severity || "—"}</td><td>${date}</td><td><button onclick="deletePatient(${patient.id})" class="btn-delete" style="padding: 5px 10px; background: #dc2626; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem;"><i class="fas fa-trash"></i> Delete</button></td></tr>`
+    })
+
+    tableHTML += `</tbody></table></div>`
+    recordsContent.innerHTML = tableHTML
+
+  }catch(error){
+    recordsContent.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> Failed to load records.</div>`
+  }
+}
+
+// ===== ANALYTICS =====
+async function loadAnalytics(){
+  const analyticsContent = document.getElementById("analytics-content")
+  analyticsContent.innerHTML = `<div class="loading-spinner"><div class="spinner"></div><div class="loading-text">Loading analytics...</div></div>`
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/analytics")
+    const data = await response.json()
+
+    if(!data.success){
+      analyticsContent.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> Failed to load analytics.</div>`
+      return
+    }
+
+    let analyticsHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">${data.total_patients}</div><div class="stat-label">Total Patients</div></div>
+        <div class="stat-card"><div class="stat-value" style="color: #10b981">${data.normal_count}</div><div class="stat-label">Normal (${data.normal_percentage}%)</div></div>
+        <div class="stat-card"><div class="stat-value" style="color: #fca5a5">${data.pneumonia_count}</div><div class="stat-label">Pneumonia (${data.pneumonia_percentage}%)</div></div>
+        <div class="stat-card"><div class="stat-value">${data.avg_confidence}%</div><div class="stat-label">Avg Confidence</div></div>
+        <div class="stat-card"><div class="stat-value">${data.male_count}</div><div class="stat-label">Male</div></div>
+        <div class="stat-card"><div class="stat-value">${data.female_count}</div><div class="stat-label">Female</div></div>
+        <div class="stat-card"><div class="stat-value" style="color: #86efac">${data.bacterial_count}</div><div class="stat-label">Bacterial</div></div>
+        <div class="stat-card"><div class="stat-value" style="color: #f0abfc">${data.viral_count}</div><div class="stat-label">Viral</div></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; margin-top: 30px;">
+        <div class="card"><h3 style="color: #0369a1; font-weight: 700; margin-bottom: 15px;"><i class="fas fa-pie-chart"></i> Prediction Distribution</h3><div class="chart-container"><canvas id="predictionChart"></canvas></div></div>
+        <div class="card"><h3 style="color: #0369a1; font-weight: 700; margin-bottom: 15px;"><i class="fas fa-virus"></i> Pneumonia Type</h3><div class="chart-container"><canvas id="typeChart"></canvas></div></div>
+        <div class="card"><h3 style="color: #0369a1; font-weight: 700; margin-bottom: 15px;"><i class="fas fa-venus-mars"></i> Gender</h3><div class="chart-container"><canvas id="genderChart"></canvas></div></div>
+        <div class="card"><h3 style="color: #0369a1; font-weight: 700; margin-bottom: 15px;"><i class="fas fa-exclamation-triangle"></i> Severity</h3><div class="chart-container"><canvas id="severityChart"></canvas></div></div>
+      </div>
+
+      <div class="card" style="margin-top: 30px;"><h3 style="color: #0369a1; font-weight: 700; margin-bottom: 20px;"><i class="fas fa-birthday-cake"></i> Age Statistics</h3><div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">${data.age_range.min}</div><div class="stat-label">Min Age</div></div>
+        <div class="stat-card"><div class="stat-value">${data.age_range.max}</div><div class="stat-label">Max Age</div></div>
+        <div class="stat-card"><div class="stat-value">${data.age_range.avg}</div><div class="stat-label">Avg Age</div></div>
+      </div></div>
+    `
+
+    analyticsContent.innerHTML = analyticsHTML
+    setTimeout(() => createCharts(data), 100)
+
+  }catch(error){
+    analyticsContent.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> Failed to load analytics.</div>`
+  }
+}
+
+// ===== DELETE PATIENT =====
+async function deletePatient(patientId){
+  if(!confirm("Are you sure you want to delete this patient record?")){
+    return
+  }
+
+  try {
+    const response = await fetch(`http://127.0.0.1:8000/patients/${patientId}`, {
+      method: "DELETE"
+    })
+    const data = await response.json()
+
+    if(data.success){
+      alert("Patient deleted successfully")
+      loadPatientRecords()
+      loadAnalytics()
+    } else {
+      alert("Failed to delete patient: " + (data.message || data.error))
+    }
+  } catch(error){
+    alert("Error deleting patient: " + error.message)
+  }
+}
+
+// Initialize on page load
+window.onload = () => showPage('diagnosis');
+function createCharts(data){
+  const predictionCtx = document.getElementById("predictionChart")
+  if(predictionCtx){
+    new Chart(predictionCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Normal", "Pneumonia"],
+        datasets: [{data: [data.normal_count, data.pneumonia_count], backgroundColor: ["#10b981", "#ef4444"], borderColor: ["#059669", "#dc2626"], borderWidth: 2}]
+      },
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: "#475569", font: {size: 12}}}}}
+    })
+  }
+
+  const typeCtx = document.getElementById("typeChart")
+  if(typeCtx){
+    new Chart(typeCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Bacterial", "Viral"],
+        datasets: [{data: [data.bacterial_count, data.viral_count], backgroundColor: ["#22c55e", "#a855f7"], borderColor: ["#16a34a", "#9333ea"], borderWidth: 2}]
+      },
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: "#475569", font: {size: 12}}}}}
+    })
+  }
+
+  const genderCtx = document.getElementById("genderChart")
+  if(genderCtx){
+    new Chart(genderCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Male", "Female"],
+        datasets: [{data: [data.male_count, data.female_count], backgroundColor: ["#3b82f6", "#ec4899"], borderColor: ["#1e40af", "#be185d"], borderWidth: 2}]
+      },
+      options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: "#475569", font: {size: 12}}}}}
+    })
+  }
+
+  const severityCtx = document.getElementById("severityChart")
+  if(severityCtx){
+    new Chart(severityCtx, {
+      type: "bar",
+      data: {
+        labels: ["Mild", "Moderate", "Severe", "N/A"],
+        datasets: [{label: "Count", data: [data.severity_breakdown.mild, data.severity_breakdown.moderate, data.severity_breakdown.severe, data.severity_breakdown.not_applicable], backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#94a3b8"], borderColor: ["#059669", "#d97706", "#dc2626", "#64748b"], borderWidth: 2}]
+      },
+      options: {indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: "#475569", font: {size: 12}}}}, scales: {x: {ticks: {color: "#475569"}, grid: {color: "rgba(0,0,0,0.05)"}}, y: {ticks: {color: "#475569"}, grid: {color: "rgba(0,0,0,0.05)"}}}}
+    })
+  }
+}
+
+</script>
+
+</body>
+</html>
