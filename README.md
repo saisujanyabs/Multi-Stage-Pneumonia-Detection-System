@@ -11,27 +11,21 @@ A high-level, production-ready AI-powered pneumonia detection system built with 
 - **Analytics Dashboard**: Real-time statistics and filtering capabilities
 - **RESTful API**: Well-documented endpoints for integration
 - **Responsive UI**: Modern web interface with Tailwind CSS
-- **Authentication**: JWT-based user authentication and authorization
-- **Security**: HTTPS, input validation, rate limiting
-- **Containerized Deployment**: Docker support for easy scaling
 - **Testing**: Comprehensive unit and integration tests
-- **Monitoring**: Logging and error tracking
 
 ## Tech Stack
 
 - **Backend**: FastAPI, PyTorch, SQLite/PostgreSQL
 - **Frontend**: HTML5, JavaScript, Tailwind CSS, Chart.js
 - **AI/ML**: PyTorch, OpenCV, torchvision
-- **Database**: SQLite (dev) / PostgreSQL (prod)
-- **Deployment**: Docker, Uvicorn, Nginx
-- **Security**: JWT, bcrypt, CORS
+- **Database**: SQLite
+- **Deployment**: Uvicorn
 - **Testing**: pytest, httpx
 
 ## Quick Start
 
 ### Prerequisites
 - Python 3.8+
-- Docker & Docker Compose
 - Git
 
 ### Local Development
@@ -54,19 +48,6 @@ A high-level, production-ready AI-powered pneumonia detection system built with 
    uvicorn backend.main:app --reload
    ```
    Open http://127.0.0.1:8000 in your browser.
-
-### Docker Deployment
-
-1. **Build and run with Docker Compose**
-   ```bash
-   docker-compose up --build
-   ```
-   The application will be available at http://localhost:8000.
-
-2. **Production deployment**
-   ```bash
-   docker-compose -f docker-compose.prod.yml up -d
-   ```
 
 ## API Documentation
 
@@ -92,37 +73,8 @@ pneumonia-ai-system/
 │   ├── index.html       # Landing page
 │   └── dashboard.html   # Main application UI
 ├── tests/               # Unit and integration tests
-├── Dockerfile           # Container configuration
-├── docker-compose.yml   # Multi-container setup
 ├── requirements.txt     # Python dependencies
 └── README.md           # This file
-```
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in the root directory:
-
-```env
-SECRET_KEY=your-secret-key-here
-DATABASE_URL=sqlite:///./patients.db
-JWT_SECRET_KEY=your-jwt-secret
-JWT_ALGORITHM=HS256
-JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
-```
-
-### Database Setup
-
-For production, switch to PostgreSQL:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost/pneumonia_db
-```
-
-Run migrations:
-```bash
-alembic upgrade head
 ```
 
 ## Testing
@@ -148,21 +100,20 @@ pytest --cov=backend --cov-report=html
 
 ## Deployment Guide
 
-### AWS/GCP/Azure
+### Local Server
 
-1. Set up a VM instance
-2. Install Docker
-3. Clone repository and run `docker-compose up -d`
-4. Configure domain and SSL certificate
-5. Set up monitoring (e.g., Prometheus + Grafana)
+1. Install Python 3.8+
+2. Clone repository
+3. Set up virtual environment and install dependencies
+4. Run `uvicorn backend.main:app --host 0.0.0.0 --port 8000`
+5. Access at http://localhost:8000
 
-### Heroku
+### Cloud Platforms
 
-```bash
-heroku create your-app-name
-heroku config:set SECRET_KEY=your-secret
-git push heroku main
-```
+1. Set up a VM instance on AWS/GCP/Azure
+2. Install Python and dependencies
+3. Configure domain and SSL certificate
+4. Set up monitoring
 
 ## Contributing
 

@@ -6,25 +6,6 @@ torch==2.1.1
 torchvision==0.16.1
 python-multipart==0.0.6
 pydantic==2.5.0
-
-# Database
-sqlite3
-
-# Security & Auth
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-python-decouple==3.8
-
-# Testing
 pytest==7.4.3
 httpx==0.25.2
 pytest-asyncio==0.21.1
-
-# Development
-black==23.11.0
-isort==5.12.0
-flake8==6.1.0
-
-# Production
-gunicorn==21.2.0
-slowapi==0.1.9
